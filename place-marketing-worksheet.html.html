@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세계지리 수행평가 | 지역성을 살린 장소마케팅 전략</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+  :root{
+    --ink: #22283B;
+    --ink-soft: #5C6478;
+    --paper: #FFF7E9;
+    --card: #FFFFFF;
+    --line: #EADFC2;
+    --coral: #FF5A45;
+    --coral-soft: #FFE3DC;
+    --teal: #0FA98F;
+    --teal-soft: #D9F3EC;
+    --yellow: #FFC53D;
+    --yellow-soft: #FFF2CE;
+    --blue: #2F8FE0;
+    --blue-soft: #DCEBFB;
+    --purple: #8B5CF6;
+    --purple-soft: #EBE3FD;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 10% 6%, rgba(255,90,69,0.06), transparent 38%),
+      radial-gradient(circle at 92% 14%, rgba(47,143,224,0.07), transparent 40%),
+      radial-gradient(circle at 88% 95%, rgba(139,92,246,0.06), transparent 42%);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    line-height: 1.6;
+    padding: 32px 14px 60px;
+    word-break: keep-all;
+  }
+
+  .sheet{ max-width: 760px; margin: 0 auto; }
+
+  h1,h2,.tab-btn,.hero-eyebrow{ font-family: 'Gaegu', 'Pretendard', sans-serif; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position: relative;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 18px;
+    padding: 34px 30px 30px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .hero .sticker{
+    position:absolute;
+    border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-family:'Gaegu',sans-serif;
+    transform: rotate(-8deg);
+  }
+  .hero .sticker.s1{
+    top: 20px; right: 26px;
+    width: 62px; height: 62px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 26px;
+    transform: rotate(10deg);
+  }
+  .hero .sticker.s2{
+    bottom: -16px; right: 90px;
+    width: 30px; height:30px;
+    background: var(--coral);
+    font-size: 16px;
+    color: #fff;
+    transform: rotate(-16deg);
+  }
+  .hero-eyebrow{
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--yellow);
+    margin-bottom: 6px;
+  }
+  .hero h1{
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1.3;
+    margin: 0 0 10px;
+    max-width: 440px;
+  }
+  .hero p.sub{
+    font-size: 14.5px;
+    color: #C9D0E0;
+    max-width: 440px;
+    margin: 0;
+    font-family: 'Pretendard', sans-serif;
+  }
+
+  /* ---------- STUDENT INFO ---------- */
+  .id-strip{
+    display:flex; flex-wrap: wrap;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    margin-bottom: 22px;
+    overflow:hidden;
+  }
+  .id-cell{
+    flex: 1 1 120px;
+    padding: 11px 16px;
+    border-right: 1.5px dashed var(--line);
+  }
+  .id-cell:last-child{ border-right: none; }
+  .id-cell label{
+    display:block;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .id-cell input{
+    width:100%;
+    border:none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14.5px;
+    color: var(--ink);
+    padding: 2px 0;
+  }
+  .id-cell input:focus{ outline:none; }
+
+  /* ---------- TAB BAR ---------- */
+  .tabbar{
+    display:flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 14px;
+    margin-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .tab-btn{
+    flex: 0 0 auto;
+    display:flex; align-items:center; gap:7px;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 8px 16px 8px 10px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab-btn .dot{
+    width: 20px; height:20px;
+    border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 11px;
+    color: #fff;
+    font-family: 'Pretendard', sans-serif;
+    font-weight: 700;
+  }
+  .tab-btn[data-color="coral"] .dot{ background: var(--coral); }
+  .tab-btn[data-color="teal"] .dot{ background: var(--teal); }
+  .tab-btn[data-color="yellow"] .dot{ background: var(--yellow); color: var(--ink); }
+  .tab-btn[data-color="blue"] .dot{ background: var(--blue); }
+  .tab-btn[data-color="purple"] .dot{ background: var(--purple); }
+  .tab-btn[data-color="ink"] .dot{ background: var(--ink); }
+
+  .tab-btn.active[data-color="coral"]{ background: var(--coral); color:#fff; }
+  .tab-btn.active[data-color="teal"]{ background: var(--teal); color:#fff; }
+  .tab-btn.active[data-color="yellow"]{ background: var(--yellow); color: var(--ink); }
+  .tab-btn.active[data-color="blue"]{ background: var(--blue); color:#fff; }
+  .tab-btn.active[data-color="purple"]{ background: var(--purple); color:#fff; }
+  .tab-btn.active[data-color="ink"]{ background: var(--ink); color:#fff; }
+  .tab-btn.active .dot{ background: #fff !important; color: var(--ink) !important; }
+
+  /* ---------- PANEL ---------- */
+  .panel{ display:none; }
+  .panel.active{ display:block; animation: pop .18s ease; }
+  @keyframes pop{ from{ opacity:0; transform: translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  section.block{
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    margin-bottom: 18px;
+  }
+  .block-head{
+    display:flex; align-items:center; gap: 10px;
+    padding: 16px 22px 12px;
+    border-bottom: 2px dashed var(--line);
+  }
+  .block-head .chip{
+    font-family:'Gaegu',sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color:#fff;
+    padding: 4px 12px;
+    border-radius: 999px;
+    flex-shrink:0;
+  }
+  .block-head h2{
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink);
+  }
+  .block-head .star{ color: var(--coral); margin-left: 2px; }
+  .block-body{ padding: 18px 22px 24px; }
+
+  .field{ margin-bottom: 18px; }
+  .field:last-child{ margin-bottom: 0; }
+  .field label{
+    display:block;
+    font-size: 14px;
+    color: var(--ink);
+    margin-bottom: 7px;
+    font-weight: 600;
+  }
+  .field .hint{
+    font-weight: 400;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    display:block;
+    margin-top: 2px;
+  }
+  .field label.label-row{
+    display:flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .field label.label-row .hint{
+    margin-top: 0;
+    text-align: right;
+    white-space: normal;
+  }
+  .field input[type=text]{
+    width:100%;
+    border:none;
+    border-bottom: 2px solid var(--line);
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    padding: 6px 2px;
+  }
+  .field input[type=text]:focus{ outline:none; border-bottom-color: var(--coral); }
+  .field textarea{
+    width:100%;
+    min-height: 64px;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    background: #FFFDF8;
+    font-family: inherit;
+    font-size: 14.5px;
+    color: var(--ink);
+    padding: 10px 12px;
+    resize: vertical;
+  }
+  .field textarea:focus{ outline:none; border-color: var(--coral); }
+
+  .two-col{ display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 560px){ .two-col{ grid-template-columns: 1fr; } }
+
+  .trait-card{
+    border: 2px dashed var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #FFFDF8;
+  }
+  .trait-card .trait-tag{
+    font-size: 11px;
+    color: var(--teal);
+    font-weight: 700;
+    margin-bottom: 6px;
+    display:block;
+  }
+
+  /* ---------- STEP LIST (미션 탭 미리보기, 클릭 불가) ---------- */
+  .step-list{
+    display:flex; flex-direction:column; gap: 14px;
+    margin: 4px 0 18px;
+  }
+  .step-item{ display:flex; align-items:flex-start; gap: 14px; }
+  .step-num{
+    flex-shrink:0;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    color: #fff;
+    font-family: 'Gaegu', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .step-title{ font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+  .step-desc{ font-size: 12.5px; color: var(--ink-soft); }
+
+  /* ---------- METHOD CARDS ---------- */
+  .method-note{
+    background: var(--yellow-soft);
+    border: 2px dashed var(--yellow);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--ink);
+    margin: 16px 22px 0;
+  }
+  .method-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 18px 22px 22px;
+  }
+  @media (max-width: 560px){ .method-grid{ grid-template-columns: 1fr; } }
+  .method-card{
+    position: relative;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #FFFDF8;
+    padding: 14px 14px 14px 44px;
+    cursor: pointer;
+    transition: border-color .15s ease, transform .1s ease;
+  }
+  .method-card:hover{ border-color: var(--coral); transform: translateY(-1px); }
+  .method-card input{
+    position:absolute; left:14px; top:17px;
+    accent-color: var(--coral);
+    width:17px; height:17px;
+  }
+  .method-card .m-title{ font-weight: 700; font-size: 14.5px; }
+  .method-card .m-desc{ font-size: 12px; color: var(--ink-soft); margin-top: 3px; }
+  .method-card:has(input:checked){
+    border-color: var(--coral);
+    background: var(--coral-soft);
+  }
+
+  /* ---------- MAP ---------- */
+  .map-wrap{
+    margin: 18px 22px 0;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  #regionMap{ height: 300px; width: 100%; }
+  .map-caption{
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap: wrap; gap: 8px;
+    padding: 10px 14px;
+    background: var(--teal-soft);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .map-caption .coords{ font-weight:700; color: var(--teal); }
+  .map-clear-btn{
+    border: none;
+    background: var(--ink);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .star-marker{
+    color: var(--coral);
+    font-size: 26px;
+    text-shadow: 0 1px 0 #fff, 0 0 3px rgba(0,0,0,0.25);
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.2));
+  }
+
+  /* ---------- OUTCOME GUIDE ---------- */
+  .guide-box{
+    border: 2px solid var(--blue);
+    border-radius: 12px;
+    background: var(--blue-soft);
+    padding: 14px 18px;
+    margin: 0 22px 18px;
+    font-size: 13.5px;
+    display: none;
+  }
+  .guide-box.active{ display:block; }
+  .guide-box b{ color: var(--blue); }
+
+  /* ---------- CANVAS ---------- */
+  .canvas-frame{
+    margin: 0 22px 22px;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(34,40,59,0.05) 28px),
+      #FFFEFB;
+    min-height: 240px;
+    padding: 16px;
+    position: relative;
+  }
+  .canvas-frame::before{
+    content: "나의 장소마케팅 결과물";
+    position: absolute;
+    top: -13px; left: 16px;
+    background: var(--coral);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .canvas-frame textarea{
+    width:100%;
+    min-height: 120px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14.5px;
+    padding: 6px 2px;
+    resize: vertical;
+  }
+  .canvas-frame textarea:focus{ outline:none; }
+  .upload-row{
+    display:flex; align-items:center; gap: 12px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .upload-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 16px;
+    cursor: pointer;
+    background: var(--teal);
+  }
+  .upload-row input[type=file]{ display:none; }
+  .upload-hint{ font-size: 11.5px; color: var(--ink-soft); }
+  .img-preview{ margin-top: 12px; max-width: 100%; display:none; }
+  .img-preview img{
+    max-width: 100%;
+    max-height: 320px;
+    border-radius: 10px;
+    border: 2px solid var(--line);
+  }
+
+  /* ---------- LINK MAP ---------- */
+  .link-row{
+    display:grid;
+    grid-template-columns: 1fr 34px 1fr;
+    gap: 10px;
+    align-items: stretch;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 560px){ .link-row{ grid-template-columns: 1fr; } .link-row .arrow{ display:none; } }
+  .link-row .arrow{
+    display:flex; align-items:center; justify-content:center;
+    color: var(--purple);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .link-box{
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #FFFDF8;
+  }
+  .link-box .lb-label{
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--purple);
+    display:block;
+    margin-bottom: 6px;
+  }
+  .link-box textarea{
+    width:100%; min-height: 52px; border:none; background:transparent;
+    font-family: inherit; font-size: 14px; resize: vertical; padding:0;
+  }
+  .link-box textarea:focus{ outline: none; }
+
+  /* ---------- RECAP BOX ---------- */
+  .recap-box{
+    border: 2px dashed var(--purple);
+    background: var(--purple-soft);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+  }
+  .recap-label{
+    display:block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--purple);
+    margin-bottom: 8px;
+  }
+  .recap-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 560px){ .recap-grid{ grid-template-columns: 1fr; } }
+  .recap-grid p{
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink);
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.5;
+  }
+
+  /* ---------- NAV / ACTIONS ---------- */
+  .panel-nav{
+    display:flex; justify-content:flex-end;
+    margin-bottom: 4px;
+  }
+  .next-btn{
+    font-family: 'Gaegu', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    border-radius: 999px;
+    padding: 9px 20px;
+    cursor: pointer;
+  }
+
+  .actions{
+    display:flex; justify-content:center; gap: 12px;
+    margin: 24px 0 10px;
+  }
+  .actions button{
+    font-family: 'Gaegu', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 10px 22px;
+    cursor: pointer;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+  .actions button.ghost{ background: transparent; color: var(--ink); }
+  .foot-note{ text-align:center; font-size: 11.5px; color: var(--ink-soft); }
+
+  @media print{
+    body{ padding: 0; background: #fff; }
+    .tabbar, .panel-nav, .actions{ display:none !important; }
+    .panel{ display:block !important; }
+    .hero{ background:#fff !important; color: var(--ink) !important; border: 2px solid var(--ink); }
+    .hero p.sub{ color: var(--ink-soft) !important; }
+    section.block{ break-inside: avoid; }
+    .upload-row{ display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="sticker s1">GO!</div>
+    <div class="sticker s2">★</div>
+    <div class="hero-eyebrow">세계지리 · 수행평가</div>
+    <h1>지역성을 살린<br>장소마케팅 전략 만들기</h1>
+  </div>
+
+  <!-- STUDENT INFO -->
+  <div class="id-strip">
+    <div class="id-cell"><label>학번</label><input type="text" placeholder="예) 30100"></div>
+    <div class="id-cell" style="flex:2 1 200px;"><label>이름</label><input type="text" placeholder="이름을 입력하세요"></div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tabbar" id="tabbar">
+    <button class="tab-btn active" data-color="coral" data-tab="mission"><span class="dot">0</span> 오늘의 미션</button>
+    <button class="tab-btn" data-color="teal" data-tab="region"><span class="dot">1</span> 지역 선정</button>
+    <button class="tab-btn" data-color="yellow" data-tab="strategy"><span class="dot">2</span> 장소마케팅 전략 설계</button>
+    <button class="tab-btn" data-color="blue" data-tab="output"><span class="dot">3</span> 결과물 공유</button>
+    <button class="tab-btn" data-color="purple" data-tab="wrapup"><span class="dot">4</span> 설계 의도 설명</button>
+  </div>
+
+  <!-- PANEL 0: 미션 -->
+  <div class="panel active" id="panel-mission">
+    <section class="block">
+      <div class="block-head">
+        <span class="chip" style="background:var(--coral);">MISSION</span>
+        <h2>오늘의 미션</h2>
+      </div>
+      <div class="block-body">
+        <p style="margin-top:0; font-size:14px;">세계지리 수업 시간에 배운 여러 지역들 중 도시·지역·마을 한 곳을 골라, 그곳만의 지역성을 찾고 나만의 장소마케팅 전략을 설계해봅시다. 아래 순서대로 탭을 옮겨가며 활동지를 완성해보세요.</p>
+        <div class="step-list">
+          <div class="step-item">
+            <span class="step-num" style="background:var(--teal);">1</span>
+            <div><div class="step-title">지역 선정</div><div class="step-desc">지도에서 지역을 고르고 지역성 2가지를 찾아요</div></div>
+          </div>
+          <div class="step-item">
+            <span class="step-num" style="background:var(--yellow); color:var(--ink);">2</span>
+            <div><div class="step-title">장소마케팅 전략 설계</div><div class="step-desc">네 가지 방법 중 하나를 골라요</div></div>
+          </div>
+          <div class="step-item">
+            <span class="step-num" style="background:var(--blue);">3</span>
+            <div><div class="step-title">결과물 공유</div><div class="step-desc">글과 그림으로 직접 표현해요</div></div>
+          </div>
+          <div class="step-item">
+            <span class="step-num" style="background:var(--purple);">4</span>
+            <div><div class="step-title">설계 의도 설명</div><div class="step-desc">지역성이 전략에 어떻게 녹아있는지 서술해요</div></div>
+          </div>
+        </div>
+        <div class="method-note" style="margin:4px 0 0;">
+          <b>핵심 규칙:</b> 다른 지역에도 그대로 쓸 수 있는 아이디어는 안 돼요! <b>"왜 다른 곳이 아니라 이 지역이라서 이 전략인가?"</b>가 전략 곳곳에서 분명히 드러나야 합니다.
+        </div>
+      </div>
+    </section>
+    <div class="panel-nav"><button class="next-btn" data-goto="region">1. 지역 정하러 가기 →</button></div>
+  </div>
+
+  <!-- PANEL 1: 지역과 지역성 -->
+  <div class="panel" id="panel-region">
+    <section class="block">
+      <div class="block-head">
+        <span class="chip" style="background:var(--teal);">1</span>
+        <h2>지역 선정 및 지역성 찾기</h2>
+      </div>
+
+      <div class="map-wrap">
+        <div id="regionMap"></div>
+        <div class="map-caption">
+          <span>🌍 지도를 클릭해서 선정한 지역의 위치에 별표를 찍어보세요.</span>
+          <span class="coords" id="mapCoords">위치 미선택</span>
+          <button class="map-clear-btn" id="mapClearBtn" type="button">위치 지우기</button>
+        </div>
+        <div id="mapWarning" style="display:none; padding:8px 14px; background:#FFE3DC; color:#7A2A1E; font-size:12px;">지도 이미지가 계속 안 보이면, 지금 연결된 네트워크(학교 와이파이 등)에서 지도 서버 접속을 막고 있을 수 있어요. 다른 네트워크에서 다시 열어보시거나, 지도 없이 '선정한 지역'란에 지명만 직접 적어도 괜찮아요.</div>
+      </div>
+
+      <div class="block-body">
+        <div class="field">
+          <label>선정한 지역</label>
+          <input type="text" placeholder="예) 모로코 페스의 메디나 지구">
+        </div>
+        <div class="field">
+          <label>이 지역의 지역적 특징 2가지 <span class="hint">기후, 지형, 도시 구조, 산업과 자원, 문화·생활양식, 종교, 분쟁과 경계 등 세계지리 시간에 배운 내용을 떠올려보세요.</span></label>
+          <div class="two-col">
+            <div class="trait-card">
+              <span class="trait-tag">특징 ①</span>
+              <textarea id="trait1Input" placeholder="예) 미로처럼 얽힌 좁은 골목과 천 년 된 가죽 염색 공방"></textarea>
+            </div>
+            <div class="trait-card">
+              <span class="trait-tag">특징 ②</span>
+              <textarea id="trait2Input" placeholder="예) 이슬람·베르베르·안달루시아 문화가 뒤섞인 건축 양식"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>가장 강조하고 싶은 지역성은 무엇인가요?</label>
+          <input type="text" placeholder="특징 ① 또는 ② 중에서, 혹은 둘의 조합으로">
+        </div>
+        <div class="field">
+          <label>그 이유는?</label>
+          <textarea placeholder="왜 그 지역성을 가장 강조하고 싶은지 설명해보세요."></textarea>
+        </div>
+      </div>
+    </section>
+    <div class="panel-nav"><button class="next-btn" data-goto="strategy">2. 전략 설계하러 가기 →</button></div>
+  </div>
+
+  <!-- PANEL 2: 전략 -->
+  <div class="panel" id="panel-strategy">
+    <section class="block">
+      <div class="block-head">
+        <span class="chip" style="background:var(--yellow); color:var(--ink);">2</span>
+        <h2>장소마케팅 전략 설계</h2>
+      </div>
+      <div class="method-note">
+        네 가지 방법 중 하나를 골라보세요. 1번 탭에서 찾은 지역성을 가장 잘 살릴 수 있는 방법이 무엇일지 생각해보세요.
+      </div>
+      <div class="method-grid" id="methodGrid">
+        <label class="method-card">
+          <input type="radio" name="method" value="brand">
+          <div class="m-title">지역 브랜드화</div>
+          <div class="m-desc">로고 또는 슬로건 제작</div>
+        </label>
+        <label class="method-card">
+          <input type="radio" name="method" value="festival">
+          <div class="m-title">지역 축제 기획</div>
+          <div class="m-desc">지역성을 살린 축제 만들기</div>
+        </label>
+        <label class="method-card">
+          <input type="radio" name="method" value="building">
+          <div class="m-title">역사·문화 건물 활용</div>
+          <div class="m-desc">보존된 건물의 새로운 쓰임</div>
+        </label>
+        <label class="method-card">
+          <input type="radio" name="method" value="landmark">
+          <div class="m-title">새로운 랜드마크 건설</div>
+          <div class="m-desc">지역을 상징할 구조물 제안</div>
+        </label>
+      </div>
+      <div class="block-body">
+        <div class="two-col">
+          <div class="field">
+            <label class="label-row"><span>선택한 전략</span><span class="hint" id="chosenMethodLabel">위에서 선택한 방법이 표시돼요</span></label>
+            <input type="text" id="chosenMethodEcho" placeholder="위에서 방법을 선택하세요" readonly>
+          </div>
+          <div class="field">
+            <label class="label-row"><span>전략의 이름</span></label>
+            <input type="text" placeholder="예) 페스 골목 향기 축제">
+          </div>
+        </div>
+        <div class="field">
+          <label>어떤 아이디어인가요?</label>
+          <textarea placeholder="전략의 핵심 아이디어를 간단히 설명하세요."></textarea>
+        </div>
+      </div>
+    </section>
+    <div class="panel-nav"><button class="next-btn" data-goto="output">3. 결과물 공유하러 가기 →</button></div>
+  </div>
+
+  <!-- PANEL 3: 결과물 -->
+  <div class="panel" id="panel-output">
+    <section class="block">
+      <div class="block-head">
+        <span class="chip" style="background:var(--blue);">3</span>
+        <h2>장소마케팅 결과물 공유</h2>
+      </div>
+
+      <div class="guide-box" id="guide-brand"><b>지역 브랜드화</b> — 지역성을 나타내는 로고 또는 슬로건을 제작하세요.</div>
+      <div class="guide-box" id="guide-festival"><b>지역 축제 기획</b> — 축제명, 주요 프로그램, 개최 장소 또는 시기가 드러나게 구성하세요.</div>
+      <div class="guide-box" id="guide-building"><b>역사·문화가 보존된 건물 활용</b> — 활용할 건물과 새로운 활용 방법이 드러나게 구성하세요.</div>
+      <div class="guide-box" id="guide-landmark"><b>새로운 랜드마크 건설</b> — 랜드마크의 모습, 기능, 건설 장소가 드러나게 구성하세요.</div>
+      <div class="guide-box active" id="guide-none">2번 <b>장소마케팅 전략 설계</b>에서 방법을 선택하면, 결과물 제작 안내가 이곳에 표시됩니다.</div>
+
+      <div class="canvas-frame">
+        <textarea placeholder="글로 표현하거나, 아래에서 그림·사진을 첨부해도 좋습니다."></textarea>
+        <div class="upload-row">
+          <label class="upload-btn" for="imgUpload">📎 사진/그림 첨부하기</label>
+          <input type="file" id="imgUpload" accept="image/*">
+          <span class="upload-hint">직접 그린 로고, 포스터, 스케치 사진 등을 올려보세요.</span>
+        </div>
+        <div class="img-preview" id="imgPreview"><img id="imgPreviewTag" src="" alt="첨부한 이미지"></div>
+      </div>
+    </section>
+    <div class="panel-nav"><button class="next-btn" data-goto="wrapup">4. 설계 의도 설명하러 가기 →</button></div>
+  </div>
+
+  <!-- PANEL 4: 설계 의도 설명 -->
+  <div class="panel" id="panel-wrapup">
+    <section class="block">
+      <div class="block-head">
+        <span class="chip" style="background:var(--purple);">4</span>
+        <h2>설계 의도 설명 <span class="star">★</span></h2>
+      </div>
+      <div class="block-body">
+        <p style="font-size:13.5px; color:var(--ink-soft); margin-top:0;">선정한 지역의 지역성을 장소마케팅 전략에 어떻게 담아냈나요? 여러분이 기획해낸 전략의 설계 의도를 설명해주세요. 앞서 &lt;1 지역 선정&gt; 탭에서 작성한 지역의 두 가지 특징을 모두 녹였다면 함께, 하나만 뚜렷하게 반영했다면 그 한 가지에 집중해서 자유롭게 서술하세요.</p>
+
+        <div class="recap-box">
+          <span class="recap-label">1번 탭에서 적은 지역적 특징 (참고용)</span>
+          <div class="recap-grid">
+            <p id="trait1Echo">특징 ① — 아직 작성 전이에요</p>
+            <p id="trait2Echo">특징 ② — 아직 작성 전이에요</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>지역성을 전략에 어떻게 녹여냈나요?</label>
+          <textarea style="min-height:120px;" placeholder="예) 특징 ①의 미로 같은 골목 구조를 축제 동선에 그대로 활용해서, 방문객이 실제 주민처럼 골목을 헤매며 상점을 발견하도록 설계했다."></textarea>
+        </div>
+
+        <div class="field">
+          <label>왜 이 전략은 다른 지역이 아니라 '이 지역'에 어울리나요?</label>
+          <textarea style="min-height:100px;" placeholder="지역성과 전략을 연결지어 한 문단으로 정리해보세요."></textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="actions">
+    <button onclick="window.print()">PDF로 저장 / 인쇄하기</button>
+    <button class="ghost" id="resetBtn">다시 작성하기</button>
+  </div>
+  <p class="foot-note">작성이 끝나면 위 버튼으로 PDF 저장 후 제출하세요.</p>
+
+</div>
+
+<script>
+  // ---- 탭 전환 ----
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+
+  function goToTab(name){
+    tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+    if(name === 'region'){ ensureMapReady(); }
+    if(name === 'wrapup'){ syncTraitEcho(); }
+    window.scrollTo({top: document.getElementById('tabbar').offsetTop - 10, behavior:'smooth'});
+  }
+
+  // ---- 설계 의도 설명 탭: 1번 탭에 적은 특징 참고용으로 보여주기 ----
+  function syncTraitEcho(){
+    const t1 = document.getElementById('trait1Input').value.trim();
+    const t2 = document.getElementById('trait2Input').value.trim();
+    document.getElementById('trait1Echo').textContent = '특징 ① — ' + (t1 || '아직 작성 전이에요');
+    document.getElementById('trait2Echo').textContent = '특징 ② — ' + (t2 || '아직 작성 전이에요');
+  }
+
+  tabButtons.forEach(b => b.addEventListener('click', () => goToTab(b.dataset.tab)));
+  document.querySelectorAll('.next-btn').forEach(b => b.addEventListener('click', () => goToTab(b.dataset.goto)));
+
+  // ---- 전략 방법 선택 ↔ 결과물 안내 동기화 ----
+  const methodInfo = {
+    brand:   {label: '지역 브랜드화', guide: 'guide-brand'},
+    festival:{label: '지역 축제 기획', guide: 'guide-festival'},
+    building:{label: '역사·문화 건물 활용', guide: 'guide-building'},
+    landmark:{label: '새로운 랜드마크 건설', guide: 'guide-landmark'}
+  };
+
+  function updateGuide(){
+    const checked = document.querySelector('input[name="method"]:checked');
+    document.querySelectorAll('.guide-box').forEach(g => g.classList.remove('active'));
+    const echo = document.getElementById('chosenMethodEcho');
+    if(!checked){
+      document.getElementById('guide-none').classList.add('active');
+      echo.value = '';
+      return;
+    }
+    const info = methodInfo[checked.value];
+    document.getElementById(info.guide).classList.add('active');
+    echo.value = info.label;
+  }
+  document.querySelectorAll('input[name="method"]').forEach(r => r.addEventListener('change', updateGuide));
+  updateGuide();
+
+  // ---- 이미지 업로드 미리보기 ----
+  document.getElementById('imgUpload').addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt){
+      document.getElementById('imgPreviewTag').src = evt.target.result;
+      document.getElementById('imgPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ---- Leaflet 지도 (탭이 실제로 보일 때 한 번만 초기화) ----
+  let map, marker;
+  function ensureMapReady(){
+    const mapEl = document.getElementById('regionMap');
+    if(typeof L === 'undefined'){
+      mapEl.innerHTML = '<div style="padding:20px; font-size:13px; color:#5C6478;">지도를 불러오지 못했어요. 인터넷 연결을 확인하거나 다른 네트워크에서 다시 열어보세요.</div>';
+      return;
+    }
+    if(map){
+      requestAnimationFrame(() => setTimeout(() => map.invalidateSize(), 60));
+      return;
+    }
+    map = L.map('regionMap', {worldCopyJump:true}).setView([20, 10], 2);
+    const tileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '지도 &copy; Esri, HERE, Garmin 등',
+      maxZoom: 18
+    }).addTo(map);
+
+    let tileErrorCount = 0;
+    let tileLoadedOk = false;
+    tileLayer.on('load', () => { tileLoadedOk = true; });
+    tileLayer.on('tileerror', () => {
+      tileErrorCount++;
+      if(tileErrorCount >= 4 && !tileLoadedOk){
+        document.getElementById('mapWarning').style.display = 'block';
+      }
+    });
+
+    const starIcon = L.divIcon({
+      className: 'star-marker',
+      html: '★',
+      iconSize: [28, 28],
+      iconAnchor: [14, 24]
+    });
+
+    map.on('click', function(e){
+      if(marker){ map.removeLayer(marker); }
+      marker = L.marker(e.latlng, {icon: starIcon}).addTo(map);
+      document.getElementById('mapCoords').textContent = e.latlng.lat.toFixed(2) + ', ' + e.latlng.lng.toFixed(2);
+    });
+
+    requestAnimationFrame(() => setTimeout(() => map.invalidateSize(), 60));
+  }
+  // 기본 탭이 '지역 선정'이 아니어도, 활동지를 새로고침한 사용자가 바로 그 탭에 있을 수 있으니 확인
+  if(document.getElementById('panel-region').classList.contains('active')){ ensureMapReady(); }
+
+  document.getElementById('mapClearBtn').addEventListener('click', function(){
+    if(marker){ map.removeLayer(marker); marker = null; }
+    document.getElementById('mapCoords').textContent = '위치 미선택';
+  });
+
+  // ---- 다시 작성하기 ----
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if(!confirm('작성한 모든 내용을 지울까요?')) return;
+    document.querySelectorAll('textarea').forEach(t => t.value = '');
+    document.querySelectorAll('input[type=text]:not([readonly])').forEach(i => i.value = '');
+    document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+    document.getElementById('imgPreview').style.display = 'none';
+    if(marker){ map.removeLayer(marker); marker = null; }
+    document.getElementById('mapCoords').textContent = '위치 미선택';
+    updateGuide();
+    syncTraitEcho();
+    goToTab('mission');
+  });
+</script>
+
+</body>
+</html>
